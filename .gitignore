@@ -28,3 +28,6 @@ Thumbs.db
 # Agent tooling cache
 .model service/
 .opencode/
+
+# Local dev tools (cloudflared, logs)
+.tools/
