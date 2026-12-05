@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+backend/.venv/
+backend/.env
+backend/*.db
+*.db
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+.vite/
+
+# Environment
+.env
+.env.local
+!.env.example
+!backend/.env.example
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Agent tooling cache
+.model service/
+.opencode/

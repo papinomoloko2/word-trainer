@@ -1,0 +1,12 @@
+{
+  "name": "word-trainer",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB -c blue,green \"python -m uvicorn app.main:app --reload --app-dir backend --port 8000\" \"npm --prefix frontend run dev\"",
+    "dev:win": "concurrently -k -n API,WEB -c blue,green \"backend\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --app-dir backend --port 8000\" \"npm --prefix frontend run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
