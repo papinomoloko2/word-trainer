@@ -11,6 +11,7 @@ import {
 import { fetchProgress, fetchWords } from "./api";
 import DictionaryScreen from "./components/DictionaryScreen";
 import OnboardingScreen from "./components/OnboardingScreen";
+import PracticeScreen from "./components/PracticeScreen";
 import ProgressSummary from "./components/ProgressSummary";
 import TrainingScreen from "./components/TrainingScreen";
 import type { OnboardingResult, Progress, Word } from "./types";
@@ -50,6 +51,9 @@ function HomeScreen({ progress, canStart, onStart }: HomeScreenProps) {
             >
               Учить
             </button>
+            <Link to="/practice" className="secondary hero-secondary">
+              Практика
+            </Link>
             <Link to="/dictionary" className="secondary hero-secondary">
               Словарь
             </Link>
@@ -138,6 +142,14 @@ function App() {
             Главная
           </Link>
           <Link
+            to="/practice"
+            className={`nav-pill ${
+              location.pathname === "/practice" ? "nav-pill-active" : ""
+            }`}
+          >
+            Практика
+          </Link>
+          <Link
             to="/dictionary"
             className={`nav-pill ${
               location.pathname === "/dictionary" ? "nav-pill-active" : ""
@@ -190,6 +202,7 @@ function App() {
               }
             />
             <Route path="/dictionary" element={<DictionaryScreen />} />
+            <Route path="/practice" element={<PracticeScreen />} />
             <Route
               path="/train"
               element={

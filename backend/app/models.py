@@ -9,6 +9,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String,
+    Text,
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -102,3 +103,29 @@ class Mistake(Base):
 
     user: Mapped[User] = relationship(back_populates="mistakes")
     word: Mapped[Word] = relationship(back_populates="mistakes")
+
+
+class AgentExerciseCache(Base):
+    """Generated practice task kept between sessions to spare the LLM quota."""
+
+    __tablename__ = "agent_exercises"
+    __table_args__ = (
+        UniqueConstraint(
+            "word",
+            "level",
+            "exercise_type",
+            "prompt_version",
+            name="uq_agent_exercise",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    word: Mapped[str] = mapped_column(String(100), index=True)
+    level: Mapped[str] = mapped_column(String(10))
+    exercise_type: Mapped[str] = mapped_column(String(30))
+    prompt_version: Mapped[int] = mapped_column(Integer, default=1)
+    payload: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=utc_now,
+    )

@@ -1012,6 +1012,201 @@ button {
   -webkit-text-fill-color: transparent;
 }
 
+.practice-card {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.practice-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.practice-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(91, 124, 250, 0.12);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.practice-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5b7cfa, #8b5cf6);
+  transition: width 300ms ease;
+}
+
+.exercise-title {
+  margin: 0 0 16px;
+  font-size: clamp(22px, 4vw, 28px);
+  letter-spacing: -0.02em;
+}
+
+.exercise-sentence {
+  margin: 0 0 18px;
+  font-size: clamp(18px, 3vw, 22px);
+  line-height: 1.6;
+  color: #23314a;
+}
+
+.exercise-blank {
+  display: inline-block;
+  min-width: 84px;
+  margin: 0 4px;
+  border-bottom: 3px solid rgba(91, 124, 250, 0.55);
+  transform: translateY(-2px);
+}
+
+.phrase-highlight {
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: rgba(139, 92, 246, 0.14);
+  color: #5b21b6;
+  font-weight: 600;
+}
+
+.exercise-hint {
+  margin: -8px 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.exercise-options {
+  display: grid;
+  gap: 10px;
+}
+
+.exercise-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  font-size: 16px;
+}
+
+.option-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: rgba(255, 255, 255, 0.45);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.answer-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 62px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px dashed rgba(91, 124, 250, 0.35);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tile {
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.62);
+  color: var(--ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 4px 10px rgba(31, 41, 55, 0.06);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    transform 120ms ease,
+    opacity 120ms ease;
+}
+
+.tile:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.tile:disabled {
+  cursor: default;
+}
+
+.word-bank .tile:disabled {
+  opacity: 0.45;
+}
+
+.tile-picked {
+  border-color: rgba(91, 124, 250, 0.45);
+  background: linear-gradient(
+    135deg,
+    rgba(219, 234, 254, 0.95),
+    rgba(237, 233, 254, 0.8)
+  );
+}
+
+.exercise-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.practice-score {
+  margin: 0;
+  font-size: clamp(44px, 9vw, 64px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  background: linear-gradient(120deg, #172033, #3653c9 70%, #7c3aed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.practice-summary {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  text-align: center;
+}
+
+.practice-summary .exercise-title {
+  margin: 0;
+}
+
+.practice-summary .practice-progress {
+  width: 100%;
+  margin: 4px 0 0;
+}
+
+.practice-summary .muted {
+  max-width: 520px;
+  margin: 0;
+}
+
+.practice-summary-actions {
+  justify-content: center;
+  width: 100%;
+}
+
 @media (max-width: 860px) {
   .hero-main {
     grid-template-columns: 1fr;
@@ -1085,6 +1280,31 @@ button {
 
   .answer-options {
     grid-template-columns: 1fr;
+  }
+
+  .practice-card {
+    padding: 18px;
+  }
+
+  .exercise-option {
+    min-height: 56px;
+    padding: 12px 14px;
+  }
+
+  .practice-meta {
+    font-size: 13px;
+  }
+
+  .exercise-actions {
+    justify-content: stretch;
+  }
+
+  .exercise-actions .primary,
+  .exercise-actions .secondary {
+    flex: 1;
+    width: auto;
+    text-align: center;
+    justify-content: center;
   }
 }
 

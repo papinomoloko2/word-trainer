@@ -30,14 +30,27 @@ export type AgentExerciseType =
   | "sentence"
   | "fill_blank"
   | "translation"
-  | "multiple_choice";
+  | "multiple_choice"
+  | "meaning_context"
+  | "translate_choice";
 
 export interface AgentExercise {
   type: AgentExerciseType;
   prompt: string;
+  word: string | null;
+  sentence: string | null;
+  phrase: string | null;
+  options: string[];
+  tiles: string[];
   answer: string | null;
   hint: string | null;
+  explanation: string | null;
   source: "mock" | "llm";
+}
+
+export interface PracticeSession {
+  tasks: AgentExercise[];
+  source: "llm" | "mock" | "mixed";
 }
 
 export interface AgentGenerateRequest {

@@ -6,6 +6,7 @@ import type {
   OnboardingAnswer,
   OnboardingQuestionsResponse,
   OnboardingResult,
+  PracticeSession,
   Progress,
   Word,
 } from "./types";
@@ -79,6 +80,13 @@ export function generateAgentExercise(
   return request<AgentExercise>("/agent/generate", {
     method: "POST",
     body: JSON.stringify(payload),
+  });
+}
+
+export function generatePractice(count = 10): Promise<PracticeSession> {
+  return request<PracticeSession>("/agent/practice", {
+    method: "POST",
+    body: JSON.stringify({ count }),
   });
 }
 

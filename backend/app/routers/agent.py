@@ -1,23 +1,28 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user
-from app.models import User
+from app.models import User, Word
 from app.schemas import (
     AgentExercise,
     AgentGenerateRequest,
     OnboardingQuestionsOut,
     OnboardingResult,
     OnboardingSubmitRequest,
+    PracticeRequest,
+    PracticeSessionOut,
 )
 from app.services.agent import (
     evaluate_onboarding,
     generate_exercise,
+    generate_practice,
     get_onboarding_questions,
 )
+from app.services.learning import allowed_levels
 
 router = APIRouter(prefix="/agent", tags=["agent"])
 
@@ -54,3 +59,17 @@ def generate_agent_exercise(payload: AgentGenerateRequest) -> AgentExercise:
         level=payload.level,
         mistakes=payload.mistakes,
     )
+
+
+@router.post("/practice", response_model=PracticeSessionOut)
+def practice_session(
+    payload: PracticeRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> PracticeSessionOut:
+    query = select(Word)
+    levels = allowed_levels(user)
+    if levels is not None:
+        query = query.where(Word.level.in_(levels))
+    words = list(db.scalars(query.order_by(Word.id)).all())
+    return generate_practice(db, words, payload.count)
