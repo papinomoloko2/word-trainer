@@ -9,62 +9,13 @@ import {
 } from "react-router-dom";
 
 import { fetchProgress, fetchWords } from "./api";
+import AppShell from "./components/AppShell";
 import DictionaryScreen from "./components/DictionaryScreen";
+import HomeScreen from "./components/HomeScreen";
 import OnboardingScreen from "./components/OnboardingScreen";
 import PracticeScreen from "./components/PracticeScreen";
-import ProgressSummary from "./components/ProgressSummary";
 import TrainingScreen from "./components/TrainingScreen";
 import type { OnboardingResult, Progress, Word } from "./types";
-
-interface HomeScreenProps {
-  progress: Progress;
-  canStart: boolean;
-  onStart: () => void;
-}
-
-function HomeScreen({ progress, canStart, onStart }: HomeScreenProps) {
-  return (
-    <div className="page">
-      <section className="hero hero-main">
-        <div className="hero-copy">
-          <h1>Учите английские слова</h1>
-          <p>
-            Короткие тренировки, прогресс и дополнительные упражнения от
-            AI-агента.
-          </p>
-          {progress.level && (
-            <div className="hero-level">
-              <span
-                className={`level level-${progress.level.toLowerCase()}`}
-              >
-                Ваш уровень: {progress.level}
-              </span>
-            </div>
-          )}
-
-          <div className="hero-actions">
-            <button
-              className="primary"
-              type="button"
-              onClick={onStart}
-              disabled={!canStart}
-            >
-              Учить
-            </button>
-            <Link to="/practice" className="secondary hero-secondary">
-              Практика
-            </Link>
-            <Link to="/dictionary" className="secondary hero-secondary">
-              Словарь
-            </Link>
-          </div>
-        </div>
-
-        <ProgressSummary progress={progress} />
-      </section>
-    </div>
-  );
-}
 
 function App() {
   const [words, setWords] = useState<Word[]>([]);
@@ -117,6 +68,10 @@ function App() {
   }, [loadData]);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
@@ -127,45 +82,19 @@ function App() {
   }, [location.pathname, refreshProgress]);
 
   return (
-    <div className="app">
-      <header className="app-header">
-        <Link to="/" className="brand">
-          Word Trainer
-        </Link>
-        <nav className="app-nav" aria-label="Основная навигация">
-          <Link
-            to="/"
-            className={`nav-pill ${
-              location.pathname === "/" ? "nav-pill-active" : ""
-            }`}
-          >
-            Главная
-          </Link>
-          <Link
-            to="/practice"
-            className={`nav-pill ${
-              location.pathname === "/practice" ? "nav-pill-active" : ""
-            }`}
-          >
-            Практика
-          </Link>
-          <Link
-            to="/dictionary"
-            className={`nav-pill ${
-              location.pathname === "/dictionary" ? "nav-pill-active" : ""
-            }`}
-          >
-            Словарь
-          </Link>
-        </nav>
-        <span className="badge">MVP · AI-агент</span>
-      </header>
-
-      <main>
-        {loading ? (
-          <p className="muted">Загрузка...</p>
-        ) : error ? (
-          <div className="card">
+    <AppShell progress={progress}>
+      {loading ? (
+        <div className="page app-loading">
+          <div className="skeleton-hero" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+          <span className="sr-only">Загрузка...</span>
+        </div>
+      ) : error ? (
+        <div className="page">
+          <section className="focus-card empty-card">
             <p className="error">{error}</p>
             <button
               className="primary"
@@ -174,59 +103,67 @@ function App() {
             >
               Повторить
             </button>
-          </div>
-        ) : !progress ? (
-          <p className="muted">Нет данных о прогрессе.</p>
-        ) : !progress.onboarding_completed &&
-          location.pathname !== "/onboarding" ? (
-          <Navigate to="/onboarding" replace />
-        ) : progress.onboarding_completed &&
-          location.pathname === "/onboarding" ? (
-          <Navigate to="/" replace />
-        ) : (
-          <Routes>
-            <Route
-              path="/onboarding"
-              element={
-                <OnboardingScreen onComplete={handleOnboardingComplete} />
-              }
-            />
-            <Route
-              path="/"
-              element={
-                <HomeScreen
-                  progress={progress}
-                  canStart={words.length > 0}
-                  onStart={() => navigate("/train")}
-                />
-              }
-            />
-            <Route path="/dictionary" element={<DictionaryScreen />} />
-            <Route path="/practice" element={<PracticeScreen />} />
-            <Route
-              path="/train"
-              element={
-                <TrainingScreen
-                  words={words}
-                  onFinished={async () => {
-                    await refreshProgress();
-                    navigate("/");
-                  }}
-                />
-              }
-            />
-            <Route
-              path="*"
-              element={
-                <p>
-                  Страница не найдена. <Link to="/">На главную</Link>
-                </p>
-              }
-            />
-          </Routes>
-        )}
-      </main>
-    </div>
+          </section>
+        </div>
+      ) : !progress ? (
+        <div className="page">
+          <section className="focus-card empty-card">
+            <p>Нет данных о прогрессе.</p>
+          </section>
+        </div>
+      ) : !progress.onboarding_completed &&
+        location.pathname !== "/onboarding" ? (
+        <Navigate to="/onboarding" replace />
+      ) : progress.onboarding_completed &&
+        location.pathname === "/onboarding" ? (
+        <Navigate to="/" replace />
+      ) : (
+        <Routes>
+          <Route
+            path="/onboarding"
+            element={<OnboardingScreen onComplete={handleOnboardingComplete} />}
+          />
+          <Route
+            path="/"
+            element={
+              <HomeScreen
+                progress={progress}
+                words={words}
+                canStart={words.length > 0}
+              />
+            }
+          />
+          <Route path="/dictionary" element={<DictionaryScreen />} />
+          <Route path="/practice" element={<PracticeScreen />} />
+          <Route
+            path="/train"
+            element={
+              <TrainingScreen
+                words={words}
+                onFinished={async () => {
+                  await refreshProgress();
+                  navigate("/");
+                }}
+                onExit={() => navigate("/")}
+              />
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <div className="page">
+                <section className="focus-card empty-card">
+                  <p>Страница не найдена.</p>
+                  <Link className="primary" to="/">
+                    На главную
+                  </Link>
+                </section>
+              </div>
+            }
+          />
+        </Routes>
+      )}
+    </AppShell>
   );
 }
 

@@ -7,7 +7,37 @@
       name="description"
       content="Тренажёр английских слов с упражнениями от AI-агента"
     />
+    <meta name="theme-color" content="#f4f6fb" />
     <title>Word Trainer</title>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem("word-trainer:settings:v1");
+          var settings = raw ? JSON.parse(raw) : {};
+          var theme = settings.theme;
+          var size = settings.size;
+          if (theme !== "light" && theme !== "dark") {
+            theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+          }
+          if (size !== "compact" && size !== "large") {
+            size = "normal";
+          }
+          var root = document.documentElement;
+          root.dataset.theme = theme;
+          root.dataset.size = size;
+          root.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.content = theme === "dark" ? "#080b16" : "#f4f6fb";
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = "light";
+          document.documentElement.dataset.size = "normal";
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

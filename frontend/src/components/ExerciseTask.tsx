@@ -1,16 +1,21 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { AgentExercise } from "../types";
 import SpeakerButton from "./SpeakerButton";
+import { CheckIcon, CloseIcon } from "./Icons";
 
 const TITLES: Record<string, string> = {
   fill_blank: "Заполните пропуск",
-  translation: "Напишите на русском",
-  meaning_context: "Прочитайте и выберите ответ",
+  translation: "Соберите перевод",
+  meaning_context: "Что это значит?",
   translate_choice: "Выберите перевод",
   multiple_choice: "Выберите ответ",
   sentence: "Упражнение",
 };
+
+const CORRECT_DELAY = 950;
+const WRONG_DELAY = 2400;
+const AUTO_CHECK_DELAY = 350;
 
 function normalize(value: string): string {
   return value
@@ -71,11 +76,17 @@ function ExerciseTask({
   const [picked, setPicked] = useState<number[]>([]);
   const [checked, setChecked] = useState(false);
   const [correct, setCorrect] = useState(false);
+  const onAnsweredRef = useRef(onAnswered);
+  const onNextRef = useRef(onNext);
+
+  onAnsweredRef.current = onAnswered;
+  onNextRef.current = onNext;
 
   const expected = normalize(task.answer ?? "");
   const hasOptions = task.options.length > 0;
   const isTranslation = task.type === "translation";
   const title = TITLES[task.type] ?? "Упражнение";
+  const builtTranslation = picked.map((index) => task.tiles[index]).join(" ");
 
   function handleOption(option: string) {
     if (checked) {
@@ -85,18 +96,17 @@ function ExerciseTask({
     setSelected(option);
     setChecked(true);
     setCorrect(isCorrect);
-    onAnswered(isCorrect);
+    onAnsweredRef.current(isCorrect);
   }
 
   function checkTranslation() {
     if (checked || picked.length === 0) {
       return;
     }
-    const built = picked.map((index) => task.tiles[index]).join(" ");
-    const isCorrect = normalize(built) === expected;
+    const isCorrect = normalize(builtTranslation) === expected;
     setChecked(true);
     setCorrect(isCorrect);
-    onAnswered(isCorrect);
+    onAnsweredRef.current(isCorrect);
   }
 
   function pickTile(index: number) {
@@ -113,14 +123,52 @@ function ExerciseTask({
     setPicked((current) => current.filter((item) => item !== index));
   }
 
+  useEffect(() => {
+    if (!isTranslation || checked || picked.length === 0) {
+      return;
+    }
+    if (normalize(builtTranslation) !== expected) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setChecked(true);
+      setCorrect(true);
+      onAnsweredRef.current(true);
+    }, AUTO_CHECK_DELAY);
+
+    return () => window.clearTimeout(timer);
+  }, [isTranslation, checked, picked, builtTranslation, expected]);
+
+  useEffect(() => {
+    if (!checked) {
+      return;
+    }
+
+    const delay = correct ? CORRECT_DELAY : WRONG_DELAY;
+    const timer = window.setTimeout(() => onNextRef.current(), delay);
+    return () => window.clearTimeout(timer);
+  }, [checked, correct]);
+
   return (
     <div className="exercise-task">
-      <h2 className="exercise-title">{title}</h2>
+      <div className="exercise-heading">
+        <div>
+          <span className="exercise-type">{title}</span>
+          {task.hint && <p className="exercise-hint">{task.hint}</p>}
+        </div>
+        <span className="exercise-auto-hint">дальше автоматически</span>
+      </div>
 
       {task.type === "translate_choice" && task.word && (
         <div className="exercise-word-row">
           <span className="exercise-word">{task.word}</span>
-          <SpeakerButton text={task.word} label="Прослушать слово" />
+          <SpeakerButton
+            text={task.word}
+            label="Прослушать слово"
+            showLabel
+            labelText="Прослушать"
+          />
         </div>
       )}
 
@@ -134,13 +182,12 @@ function ExerciseTask({
                 : task.sentence}
           </p>
           <SpeakerButton
+            size="sm"
             text={task.sentence.replace(/_{2,}/g, ", ")}
             label="Прослушать предложение"
           />
         </div>
       )}
-
-      {task.hint && <p className="exercise-hint">{task.hint}</p>}
 
       {hasOptions && (
         <div
@@ -181,7 +228,9 @@ function ExerciseTask({
         <div className="word-builder">
           <div className="answer-line" aria-label="Собранный перевод">
             {picked.length === 0 ? (
-              <span className="muted">Нажимайте на слова ниже</span>
+              <span className="answer-line-placeholder">
+                Нажимайте на слова ниже
+              </span>
             ) : (
               picked.map((tileIndex) => (
                 <button
@@ -215,31 +264,46 @@ function ExerciseTask({
           </div>
 
           {!checked && (
-            <div className="exercise-actions">
-              <button
-                className="primary"
-                type="button"
-                disabled={picked.length === 0}
-                onClick={checkTranslation}
-              >
-                Проверить
-              </button>
-            </div>
+            <>
+              <p className="translation-note">
+                Соберите правильный порядок — проверка сработает сама.
+              </p>
+              <div className="exercise-actions">
+                <button
+                  className="secondary check-button"
+                  type="button"
+                  disabled={picked.length === 0}
+                  onClick={checkTranslation}
+                >
+                  Проверить сейчас
+                </button>
+              </div>
+            </>
           )}
         </div>
       )}
 
       {checked && (
         <div
-          className={`feedback ${
-            correct ? "feedback-correct" : "feedback-wrong"
+          className={`feedback-panel ${
+            correct ? "feedback-panel-correct" : "feedback-panel-wrong"
           }`}
+          role="status"
+          aria-live="polite"
         >
-          <strong>{correct ? "Верно!" : "Неверно."}</strong>
-          {!correct && task.answer && (
-            <span>Правильный ответ: {task.answer}</span>
-          )}
-          {task.explanation && <span>{task.explanation}</span>}
+          <span className="feedback-mark" aria-hidden="true">
+            {correct ? <CheckIcon /> : <CloseIcon />}
+          </span>
+          <div className="feedback-copy">
+            <strong>{correct ? "Верно!" : "Неверно"}</strong>
+            {!correct && task.answer && (
+              <span>Правильный ответ: {task.answer}</span>
+            )}
+            {task.explanation && <small>{task.explanation}</small>}
+          </div>
+          <button className="feedback-next" type="button" onClick={onNext}>
+            {isLast ? "Итоги" : "Дальше"}
+          </button>
         </div>
       )}
 
@@ -249,18 +313,10 @@ function ExerciseTask({
             className="primary"
             type="button"
             onClick={() => {
-              onAnswered(true);
-              onNext();
+              onAnsweredRef.current(true);
+              onNextRef.current();
             }}
           >
-            {isLast ? "Завершить" : "Дальше"}
-          </button>
-        </div>
-      )}
-
-      {checked && (
-        <div className="exercise-actions">
-          <button className="primary" type="button" onClick={onNext}>
             {isLast ? "Завершить" : "Дальше"}
           </button>
         </div>

@@ -5,6 +5,8 @@ interface SpeakerButtonProps {
   label?: string;
   size?: "sm" | "md";
   className?: string;
+  showLabel?: boolean;
+  labelText?: string;
 }
 
 function SpeakerButton({
@@ -12,6 +14,8 @@ function SpeakerButton({
   label = "Прослушать",
   size = "md",
   className = "",
+  showLabel = false,
+  labelText,
 }: SpeakerButtonProps) {
   const { speak, speaking, supported } = useSpeech();
 
@@ -24,6 +28,7 @@ function SpeakerButton({
       className={[
         "speaker-button",
         `speaker-${size}`,
+        showLabel ? "speaker-labeled" : "",
         speaking ? "speaker-active" : "",
         className,
       ]
@@ -47,6 +52,7 @@ function SpeakerButton({
         <path d="M15.5 9a4.2 4.2 0 0 1 0 6" />
         <path d="M18.3 6.4a8 8 0 0 1 0 11.2" />
       </svg>
+      {showLabel && <span>{labelText ?? "Прослушать"}</span>}
     </button>
   );
 }
