@@ -34,3 +34,9 @@ LLM_BASE_URL = os.getenv(
 ).rstrip("/")
 LLM_MODEL = os.getenv("LLM_MODEL", "gemini-3.5-flash-lite")
 LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "12"))
+
+TTS_VOICE = os.getenv("TTS_VOICE", "en-US-AvaNeural").strip()
+TTS_RATE = os.getenv("TTS_RATE", "-5%").strip()
+TTS_CACHE_DIR = Path(
+    os.getenv("TTS_CACHE_DIR", str(BASE_DIR / ".cache" / "tts"))
+)

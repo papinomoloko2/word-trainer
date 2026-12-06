@@ -1,8 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const ENGLISH_LANG = "en-US";
+import { apiUrl } from "../api";
 
-function speechSupported(): boolean {
+const ENGLISH_LANG = "en-US";
+const SPEECH_ENDPOINT = apiUrl("/speech");
+
+type ServerSpeechResult = "done" | "failed" | "cancelled";
+
+interface ActiveSpeech {
+  stop: () => void;
+}
+
+let active: ActiveSpeech | null = null;
+let serverAvailable = true;
+
+function browserSpeechSupported(): boolean {
   return (
     typeof window !== "undefined" &&
     "speechSynthesis" in window &&
@@ -10,16 +22,29 @@ function speechSupported(): boolean {
   );
 }
 
-let resolveActive: (() => void) | null = null;
+function audioSupported(): boolean {
+  return typeof Audio !== "undefined";
+}
 
 function finishActive() {
-  const resolve = resolveActive;
-  resolveActive = null;
-  resolve?.();
+  const current = active;
+  active = null;
+  current?.stop();
+}
+
+if (typeof window !== "undefined") {
+  void fetch(`${SPEECH_ENDPOINT}/status`)
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data: { available?: boolean } | null) => {
+      serverAvailable = Boolean(data?.available);
+    })
+    .catch(() => {
+      serverAvailable = false;
+    });
 }
 
 function pickEnglishVoice(): SpeechSynthesisVoice | null {
-  if (!speechSupported()) {
+  if (!browserSpeechSupported()) {
     return null;
   }
 
@@ -51,22 +76,12 @@ function pickEnglishVoice(): SpeechSynthesisVoice | null {
   return [...english].sort((left, right) => rank(left) - rank(right))[0] ?? null;
 }
 
-export function stopSpeaking() {
-  if (!speechSupported()) {
-    return;
-  }
-  window.speechSynthesis.cancel();
-  finishActive();
-}
-
-export function speakEnglish(text: string): Promise<void> {
-  const value = text.trim();
-  if (!speechSupported() || !value) {
-    return Promise.resolve();
-  }
-
+function speakWithBrowser(value: string): Promise<void> {
   return new Promise((resolve) => {
-    stopSpeaking();
+    if (!browserSpeechSupported()) {
+      resolve();
+      return;
+    }
 
     const utterance = new SpeechSynthesisUtterance(value);
     utterance.lang = ENGLISH_LANG;
@@ -78,24 +93,99 @@ export function speakEnglish(text: string): Promise<void> {
       utterance.voice = voice;
     }
 
-    const done = () => {
-      if (resolveActive === resolve) {
-        resolveActive = null;
+    let settled = false;
+    const settle = () => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      if (active?.stop === stop) {
+        active = null;
       }
       resolve();
     };
+    const stop = () => {
+      window.speechSynthesis.cancel();
+      settle();
+    };
 
-    resolveActive = resolve;
-    utterance.onend = done;
-    utterance.onerror = done;
+    active = { stop };
+    utterance.onend = settle;
+    utterance.onerror = settle;
 
     window.speechSynthesis.speak(utterance);
   });
 }
 
+function speakWithServer(value: string): Promise<ServerSpeechResult> {
+  return new Promise((resolve) => {
+    if (!audioSupported()) {
+      resolve("failed");
+      return;
+    }
+
+    const audio = new Audio();
+    audio.preload = "auto";
+    audio.src = `${SPEECH_ENDPOINT}?text=${encodeURIComponent(value)}`;
+
+    let settled = false;
+    const settle = (result: ServerSpeechResult) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      if (active?.stop === stop) {
+        active = null;
+      }
+      resolve(result);
+    };
+    const stop = () => {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      settle("cancelled");
+    };
+
+    active = { stop };
+    audio.onended = () => settle("done");
+    audio.onerror = () => settle("failed");
+
+    // Called synchronously inside the click handler so mobile browsers keep
+    // the user gesture while the MP3 is being fetched.
+    void audio.play().catch(() => settle("failed"));
+  });
+}
+
+export function stopSpeaking() {
+  finishActive();
+  if (browserSpeechSupported()) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+export async function speakEnglish(text: string): Promise<void> {
+  const value = text.trim();
+  if (!value) {
+    return;
+  }
+
+  stopSpeaking();
+
+  if (serverAvailable && audioSupported()) {
+    const result = await speakWithServer(value);
+    if (result !== "failed") {
+      return;
+    }
+    serverAvailable = false;
+  }
+
+  await speakWithBrowser(value);
+}
+
 export function useSpeech() {
   const [speaking, setSpeaking] = useState(false);
   const activeRef = useRef(false);
+  const runRef = useRef(0);
 
   useEffect(
     () => () => {
@@ -107,16 +197,16 @@ export function useSpeech() {
   );
 
   const speak = useCallback(async (text: string) => {
-    if (!speechSupported()) {
-      return;
-    }
+    const run = ++runRef.current;
     activeRef.current = true;
     setSpeaking(true);
     try {
       await speakEnglish(text);
     } finally {
-      activeRef.current = false;
-      setSpeaking(false);
+      if (runRef.current === run) {
+        activeRef.current = false;
+        setSpeaking(false);
+      }
     }
   }, []);
 
@@ -124,5 +214,10 @@ export function useSpeech() {
     stopSpeaking();
   }, []);
 
-  return { speak, stop, speaking, supported: speechSupported() };
+  return {
+    speak,
+    stop,
+    speaking,
+    supported: audioSupported() || browserSpeechSupported(),
+  };
 }
