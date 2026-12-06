@@ -1,7 +1,7 @@
 # Word Trainer — MVP
 
-Тренажёр английских слов с прогрессом, серией дней и mock-агентом, который
-определяет стартовый уровень на первом заходе и генерирует дополнительные
+Тренажёр английских слов с прогрессом, серией дней и AI-агентом: детерминированный
+онбординг определяет стартовый уровень, а Gemini генерирует дополнительные
 упражнения под ошибки пользователя.
 
 Это веб-MVP. PWA, service worker, offline-режим и Android-приложение в эту
@@ -12,12 +12,13 @@
 - **Frontend:** React 18, Vite, TypeScript, обычный CSS.
 - **Backend:** FastAPI, Python 3.11+, SQLAlchemy 2.
 - **БД:** SQLite.
-- **AI-агент:** детерминированная mock-функция, без реального вызова LLM.
+- **AI-агент:** Gemini free tier через OpenAI-совместимый API; онбординг
+  детерминированный, упражнения — LLM с fallback на mock.
 
 ## Что уже есть
 
-- Онбординг на первом заходе: mock AI-агент задаёт 5 вопросов и определяет
-  уровень A1, A2 или B1.
+- Онбординг на первом заходе: агент задаёт 5 вопросов и детерминированно
+  определяет уровень A1, A2 или B1.
 - После онбординга приложение показывает слова, подходящие уровню: A1, A1–A2
   или A1–B1.
 - Главный экран с крупным блоком тренировки, двумя плитками прогресса и
@@ -28,7 +29,7 @@
 - Проверка ответа на backend, фидбек «верно/неверно» и правильный перевод.
 - Прогресс: изученные слова, процент, серия дней, количество ответов.
 - При неверном ответе frontend вызывает `/api/agent/generate` и показывает
-  дополнительное упражнение от mock-агента.
+  дополнительное упражнение от AI-агента (Gemini; при сбое — mock).
 - Офлайн-словарь на 20 000 англо-русских слов с поиском на русском и
   английском (`/dictionary`).
 - Прогресс и ошибки сохраняются в SQLite.
@@ -59,13 +60,13 @@
 │  │  │  └─ agent.py
 │  │  └─ services/
 │  │     ├─ learning.py       # нормализация ответа, streak, фильтр уровней
-│  │     └─ agent.py          # MOCK AI-агента: онбординг и упражнения
+│  │     └─ agent.py          # AI-агент: онбординг и LLM-упражнения
 │  ├─ scripts/
 │  │  └─ build_dictionary.py  # сборка dictionary.tsv.gz из открытых словарей
 │  ├─ requirements.txt
 │  └─ .env.example
 ├─ docs/
-│  └─ AGENT.md                # инструкции по замене mock на реальный LLM
+│  └─ AGENT.md                # устройство агента и подключение LLM
 ├─ frontend/
 │  ├─ src/
 │  │  ├─ App.tsx
@@ -150,7 +151,10 @@ Backend читает `backend/.env`, если файл существует. П�
 | `FRONTEND_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | CORS |
 | `DEMO_USER_EMAIL` | `demo@example.com` | Пользователь MVP |
 | `MASTERY_THRESHOLD` | `3` | Сколько правильных ответов нужно для «изучено» |
-| `LLM_API_KEY` | не задан | Зарезервировано под реальный LLM |
+| `LLM_API_KEY` | не задан | Ключ провайдера; без него работает mock |
+| `LLM_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` | OpenAI-совместимый endpoint |
+| `LLM_MODEL` | `gemini-3.5-flash-lite` | Модель для упражнений |
+| `LLM_TIMEOUT` | `12` | Таймаут запроса к LLM, секунды |
 
 Frontend использует необязательную переменную:
 
@@ -329,56 +333,51 @@ SQLite `lower()` не понимает кириллицу. Результаты 
 }
 ```
 
-Ответ mock-агента:
+Ответ агента (при сбое LLM — mock):
 
 ```json
 {
   "type": "sentence",
-  "prompt": "Составьте предложение на английском со словом «apple».",
-  "answer": null,
-  "hint": "Уровень A1. Недавние ошибки: яблокоо.",
-  "source": "mock"
+  "prompt": "Переведите предложение: Я ем яблоко каждый день.",
+  "answer": "I eat an apple every day.",
+  "hint": "Используйте Present Simple.",
+  "source": "llm"
 }
 ```
 
-## Где mock агента и как заменить его на LLM
+## AI-агент и подключение LLM
 
-Mock находится в:
+Агент живёт в `backend/app/services/agent.py`.
 
-```text
-backend/app/services/agent.py
-```
+Онбординг остаётся детерминированным: 5 вопросов, счёт и уровень A1/A2/B1
+считаются локально — это быстро, стабильно и не тратит квоту LLM.
 
-Функции:
+`generate_exercise()` использует реальный LLM, если задан `LLM_API_KEY`:
 
-```python
-get_onboarding_questions() -> OnboardingQuestionsOut
-evaluate_onboarding(answers: list[OnboardingAnswer]) -> OnboardingResult
-generate_exercise(word: str, level: str, mistakes: list[str]) -> AgentExercise
-```
+- провайдер — любой OpenAI-совместимый (`LLM_BASE_URL`, `LLM_MODEL`);
+- по умолчанию Gemini free tier, модель `gemini-3.5-flash-lite`;
+- ответ валидируется схемой `AgentExercise`, дополнительно проверяется, что
+  пример содержит целевое слово;
+- результат кэшируется в памяти по паре `(word, level)`, поэтому повторные
+  запросы по тому же слову не тратят квоту;
+- при 429/5xx — один повтор, при любой ошибке (таймаут, битый JSON, лимит) —
+  тихий откат на mock с `source="mock"`.
 
-Подробные инструкции, промпты и чек-лист для будущего реального агента лежат в
-[`docs/AGENT.md`](docs/AGENT.md).
+Подключение:
 
-Чтобы подключить реальный LLM:
-
-1. Добавьте ключ в `backend/.env`:
+1. Получите ключ в [AI Studio](https://aistudio.google.com/apikey).
+2. Скопируйте `backend/.env.example` в `backend/.env` и заполните:
    ```text
    LLM_API_KEY=...
+   LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+   LLM_MODEL=gemini-3.5-flash-lite
    ```
-   Ключ не должен попадать в Git и не должен передаваться на frontend.
-2. Добавьте HTTP-клиент, например `httpx`, в `backend/requirements.txt`.
-3. В `get_onboarding_questions` сгенерируйте вопросы и провалидируйте их через
-   `OnboardingQuestionsOut`.
-4. В `evaluate_onboarding` оцените ответы через LLM и провалидируйте результат
-   через `OnboardingResult`.
-5. В `generate_exercise` сформируйте промпт из `word`, `level` и `mistakes`.
-6. Вызовите провайдера с timeout.
-7. Провалидируйте ответ через соответствующую Pydantic-схему.
-8. При ошибке провайдера верните mock-реализацию как fallback.
-9. Оставьте `source="llm"` для реального ответа и `source="mock"` для заглушки.
+3. Перезапустите backend.
 
-Эндпоинт и frontend при этом менять не нужно: контракт остаётся прежним.
+Чтобы перейти на DeepSeek, Groq или OpenRouter, достаточно поменять
+`LLM_BASE_URL` и `LLM_MODEL` — код и контракты не меняются.
+
+Промпты, требования и чек-лист лежат в [`docs/AGENT.md`](docs/AGENT.md).
 
 ## База данных
 
@@ -419,7 +418,8 @@ backend\.venv\Scripts\python.exe backend\scripts\build_dictionary.py `
 ## Ограничения MVP
 
 - Нет регистрации и входа.
-- Нет реального LLM: онбординг и упражнения работают на mock-агенте.
+- Онбординг без LLM (детерминированный); LLM генерирует только упражнения и
+  зависит от лимитов бесплатного тира.
 - Словарь статический: 20 000 слов, без озвучки и примеров употребления.
 - Нет offline-режима и PWA.
 - Нет мобильной вёрстки под Android, но сайт открывается в мобильном браузере.
@@ -428,8 +428,8 @@ backend\.venv\Scripts\python.exe backend\scripts\build_dictionary.py `
 
 ## Что дальше
 
-1. Подключить реальный LLM для онбординга и упражнений, с timeout, retry и
-   fallback на mock.
+1. Расширить LLM на онбординг (сейчас он детерминированный) и добавить выбор
+   провайдера в интерфейсе.
 2. Добавить JWT-авторизацию и реального пользователя вместо demo.
 3. Сделать интервальное повторение и умную очередь слов.
 4. Добавить другие типы упражнений: multiple choice, аудирование, cloze.
