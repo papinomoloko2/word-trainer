@@ -419,24 +419,20 @@ function TrainingScreen({ words, onFinished, onExit }: TrainingScreenProps) {
         )}
         {error && <p className="error">{error}</p>}
 
-        {feedback && (
-          <div
-            className={`feedback-panel ${
-              feedback.correct ? "feedback-panel-correct" : "feedback-panel-wrong"
-            }`}
-            role="status"
-            aria-live="polite"
-          >
-            <span className="feedback-mark" aria-hidden="true">
-              {feedback.correct ? <CheckIcon /> : <CloseIcon />}
+        {feedback?.correct && (
+          <p className="sr-only" role="status" aria-live="polite">
+            Верно
+          </p>
+        )}
+
+        {feedback && !feedback.correct && (
+          <div className="feedback-toast" role="status" aria-live="polite">
+            <span className="feedback-mark feedback-mark-wrong" aria-hidden="true">
+              <CloseIcon />
             </span>
             <div className="feedback-copy">
-              <strong>{feedback.correct ? "Верно!" : "Неверно"}</strong>
-              <span>
-                {feedback.correct
-                  ? `Перевод: ${feedback.correct_answer}`
-                  : `Правильный ответ: ${feedback.correct_answer}`}
-              </span>
+              <strong>Неверно</strong>
+              <span>Правильный ответ: {feedback.correct_answer}</span>
             </div>
             <button className="feedback-next" type="button" onClick={advance}>
               {isLastWord ? "Итоги" : "Дальше"}

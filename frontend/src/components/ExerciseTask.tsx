@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { AgentExercise } from "../types";
 import SpeakerButton from "./SpeakerButton";
-import { CheckIcon, CloseIcon } from "./Icons";
+import { CloseIcon } from "./Icons";
 
 const TITLES: Record<string, string> = {
   fill_blank: "Заполните пропуск",
@@ -283,22 +283,20 @@ function ExerciseTask({
         </div>
       )}
 
-      {checked && (
-        <div
-          className={`feedback-panel ${
-            correct ? "feedback-panel-correct" : "feedback-panel-wrong"
-          }`}
-          role="status"
-          aria-live="polite"
-        >
-          <span className="feedback-mark" aria-hidden="true">
-            {correct ? <CheckIcon /> : <CloseIcon />}
+      {checked && correct && (
+        <p className="sr-only" role="status" aria-live="polite">
+          Верно
+        </p>
+      )}
+
+      {checked && !correct && (
+        <div className="feedback-toast" role="status" aria-live="polite">
+          <span className="feedback-mark feedback-mark-wrong" aria-hidden="true">
+            <CloseIcon />
           </span>
           <div className="feedback-copy">
-            <strong>{correct ? "Верно!" : "Неверно"}</strong>
-            {!correct && task.answer && (
-              <span>Правильный ответ: {task.answer}</span>
-            )}
+            <strong>Неверно</strong>
+            {task.answer && <span>Правильный ответ: {task.answer}</span>}
             {task.explanation && <small>{task.explanation}</small>}
           </div>
           <button className="feedback-next" type="button" onClick={onNext}>

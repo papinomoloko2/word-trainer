@@ -432,6 +432,9 @@ a.quick-card:hover .quick-arrow {
 .training-page,
 .practice-page {
   max-width: 50rem;
+  padding-bottom: calc(
+    var(--space-16) + 4.5rem + env(safe-area-inset-bottom)
+  );
 }
 
 .session-top {
@@ -621,36 +624,34 @@ a.quick-card:hover .quick-arrow {
   border-color: var(--danger-border);
 }
 
-.feedback-panel {
+.feedback-toast {
+  position: fixed;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 60;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-3);
-  margin-top: var(--space-5);
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  animation: feedback-in var(--motion-base) var(--ease-spring) both;
+  width: min(36rem, calc(100vw - 2rem));
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-glass-strong);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  animation: toast-in 200ms var(--ease-out) both;
 }
 
-@keyframes feedback-in {
+@keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(0.5rem);
+    transform: translate(-50%, 0.4rem);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate(-50%, 0);
   }
-}
-
-.feedback-panel-correct {
-  background: var(--success-soft);
-  border-color: var(--success-border);
-}
-
-.feedback-panel-wrong {
-  background: var(--danger-soft);
-  border-color: var(--danger-border);
 }
 
 .feedback-mark {
@@ -664,7 +665,7 @@ a.quick-card:hover .quick-arrow {
   border-radius: var(--radius-full);
 }
 
-.feedback-panel-wrong .feedback-mark {
+.feedback-mark-wrong {
   color: var(--danger);
 }
 
@@ -693,12 +694,8 @@ a.quick-card:hover .quick-arrow {
   line-height: 1.4;
 }
 
-.feedback-panel-wrong .feedback-copy strong {
+.feedback-toast .feedback-copy strong {
   color: var(--danger-strong);
-}
-
-.feedback-panel-correct .feedback-copy strong {
-  color: var(--success-strong);
 }
 
 .feedback-next {
