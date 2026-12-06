@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import type { AgentExercise } from "../types";
+import SpeakerButton from "./SpeakerButton";
 
 const TITLES: Record<string, string> = {
   fill_blank: "Заполните пропуск",
@@ -116,14 +117,27 @@ function ExerciseTask({
     <div className="exercise-task">
       <h2 className="exercise-title">{title}</h2>
 
+      {task.type === "translate_choice" && task.word && (
+        <div className="exercise-word-row">
+          <span className="exercise-word">{task.word}</span>
+          <SpeakerButton text={task.word} label="Прослушать слово" />
+        </div>
+      )}
+
       {task.sentence && (
-        <p className="exercise-sentence">
-          {task.type === "fill_blank"
-            ? renderBlank(task.sentence)
-            : task.type === "meaning_context"
-              ? renderPhrase(task.sentence, task.phrase)
-              : task.sentence}
-        </p>
+        <div className="exercise-sentence-row">
+          <p className="exercise-sentence">
+            {task.type === "fill_blank"
+              ? renderBlank(task.sentence)
+              : task.type === "meaning_context"
+                ? renderPhrase(task.sentence, task.phrase)
+                : task.sentence}
+          </p>
+          <SpeakerButton
+            text={task.sentence.replace(/_{2,}/g, ", ")}
+            label="Прослушать предложение"
+          />
+        </div>
       )}
 
       {task.hint && <p className="exercise-hint">{task.hint}</p>}

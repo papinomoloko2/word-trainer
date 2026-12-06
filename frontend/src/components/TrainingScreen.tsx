@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 
 import { generateAgentExercise, submitAnswer } from "../api";
 import type { AgentExercise, AnswerResponse, Word } from "../types";
+import SpeakerButton from "./SpeakerButton";
 
 interface TrainingScreenProps {
   words: Word[];
@@ -193,7 +194,10 @@ function TrainingScreen({ words, onFinished }: TrainingScreenProps) {
         </span>
       </div>
 
-      <p className="prompt">{currentWord.en}</p>
+      <div className="prompt-row">
+        <p className="prompt">{currentWord.en}</p>
+        <SpeakerButton text={currentWord.en} label="Прослушать слово" />
+      </div>
       <p className="muted">Выберите перевод на русский.</p>
 
       <div className="answer-form">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { searchDictionary } from "../api";
 import type { DictionaryEntry } from "../types";
+import SpeakerButton from "./SpeakerButton";
 
 function SearchIcon() {
   return (
@@ -155,6 +156,11 @@ function DictionaryScreen() {
                     <div className="dictionary-main">
                       <div className="dictionary-headword">
                         <strong>{entry.en}</strong>
+                        <SpeakerButton
+                          size="sm"
+                          text={entry.en}
+                          label={`Прослушать ${entry.en}`}
+                        />
                         {entry.transcription && (
                           <span className="transcription">
                             {entry.transcription}
