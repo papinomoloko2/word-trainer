@@ -381,10 +381,12 @@ function TrainingScreen({ words, onFinished, onExit }: TrainingScreenProps) {
 
         <div className="answer-options" role="group" aria-label="Варианты перевода">
           {answerOptions.map((option, index) => {
+            const pending = submitting && answer === option.text;
             const optionClassName = [
               "option",
               "answer-option",
               answered && answer === option.text ? "option-selected" : "",
+              pending ? "option-pending" : "",
               feedback && option.text === feedback.correct_answer
                 ? "option-correct"
                 : "",
@@ -402,21 +404,23 @@ function TrainingScreen({ words, onFinished, onExit }: TrainingScreenProps) {
                 type="button"
                 aria-pressed={answer === option.text}
                 aria-keyshortcuts={`${index + 1}`}
+                aria-busy={pending}
                 disabled={answered || submitting}
                 onClick={() => void handleAnswer(option.text)}
               >
-                <span className="option-number">{index + 1}</span>
+                <span className="option-number">
+                  {pending ? (
+                    <span className="option-spinner" aria-hidden="true" />
+                  ) : (
+                    index + 1
+                  )}
+                </span>
                 <span>{option.text}</span>
               </button>
             );
           })}
         </div>
 
-        {submitting && (
-          <p className="status-line" role="status">
-            Проверяем...
-          </p>
-        )}
         {error && <p className="error">{error}</p>}
 
         {feedback?.correct && (

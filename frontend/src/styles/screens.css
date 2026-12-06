@@ -544,7 +544,7 @@ a.quick-card:hover .quick-arrow {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
-  margin-top: auto;
+  margin-top: 0;
 }
 
 .option {
@@ -566,14 +566,12 @@ a.quick-card:hover .quick-arrow {
     color var(--motion-fast) var(--ease-out),
     background-color var(--motion-fast) var(--ease-out),
     border-color var(--motion-fast) var(--ease-out),
-    transform var(--motion-fast) var(--ease-out),
     box-shadow var(--motion-fast) var(--ease-out);
 }
 
 .option:hover:not(:disabled) {
   background: var(--accent-soft);
   border-color: var(--accent-border);
-  transform: translateY(-0.08rem);
 }
 
 .option:disabled {
@@ -598,6 +596,25 @@ a.quick-card:hover .quick-arrow {
 .option-selected {
   border-color: var(--accent);
   box-shadow: 0 0 0 0.2rem var(--accent-soft);
+}
+
+.option-pending {
+  border-color: var(--accent-border);
+}
+
+.option-spinner {
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 1.6px solid var(--accent-border);
+  border-top-color: var(--accent);
+  border-radius: var(--radius-full);
+  animation: option-spin 650ms linear infinite;
+}
+
+@keyframes option-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .option-correct {
@@ -640,17 +657,16 @@ a.quick-card:hover .quick-arrow {
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(22px) saturate(150%);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
-  animation: toast-in 200ms var(--ease-out) both;
+  transform: translateX(-50%);
+  animation: toast-in 160ms ease-out both;
 }
 
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translate(-50%, 0.4rem);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, 0);
   }
 }
 
