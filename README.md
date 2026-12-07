@@ -562,34 +562,55 @@ backend\.venv\Scripts\python.exe backend\scripts\build_dictionary.py `
 
 При публикации проекта атрибуцию FreeDict (CC BY-SA 4.0) нужно сохранить.
 
-## Деплой на Render
+## Деплой на Railway
 
 Приложение собирается в один Docker-образ: FastAPI отдаёт и API, и
-собранный фронтенд. Для деплоя нужен аккаунт [Render](https://render.com)
+собранный фронтенд. Для деплоя нужен аккаунт [Railway](https://railway.com)
 (можно войти через GitHub).
 
-1. Откройте
-   [Deploy to Render](https://render.com/deploy?repo=https://github.com/papinomoloko2/word-trainer)
-   и выберите репозиторий `papinomoloko2/word-trainer`.
-2. Render прочитает `render.yaml` и попросит `LLM_API_KEY` — вставьте ключ
-   Gemini. Остальные переменные (`LLM_BASE_URL`, `LLM_MODEL`) уже заданы.
-3. Дождитесь сборки и откройте выданный адрес вида
-   `https://word-trainer.onrender.com`.
+### Через CLI
 
-Без `LLM_API_KEY` приложение тоже запустится: упражнения и практика перейдут
-на детерминированный fallback, озвучка продолжит работать через Edge TTS.
+```bash
+npx @railway/cli login
+npx @railway/cli init --name word-trainer
+npx @railway/cli up
+```
 
-Особенности бесплатного тарифа Render:
+Затем добавьте volume с точкой монтирования `/data` и переменные:
 
-- сервис засыпает после 15 минут без запросов, первый запуск занимает
-  около минуты;
-- файловая система контейнера временная: `words.db` и кэш озвучки
-  пересоздаются при рестарте, прогресс тренировок не сохраняется между
-  перезапусками. Слова и словарь засеиваются автоматически.
+```text
+DATABASE_URL=sqlite:////data/word-trainer.db
+TTS_CACHE_DIR=/data/tts
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+LLM_MODEL=gemini-3.5-flash-lite
+LLM_API_KEY=<ключ Gemini>
+```
 
-Для постоянного прогресса нужен платный инстанс с persistent disk (или
-Railway с volume): смонтируйте диск и задайте `DATABASE_URL` и
-`TTS_CACHE_DIR` на его пути.
+`LLM_API_KEY` необязателен: без него упражнения и практика перейдут на
+детерминированный fallback, а озвучка продолжит работать через Edge TTS.
+
+Домен выдаётся командой:
+
+```bash
+npx @railway/cli domain
+```
+
+### Через GitHub
+
+В Railway выберите **New Project → Deploy from GitHub repo**, укажите
+`papinomoloko2/word-trainer`. Railway сам найдёт `Dockerfile`. После сборки
+добавьте volume `/data` и переменные выше.
+
+Особенности бесплатного тарифа Railway:
+
+- сервис засыпает через 5–10 минут без запросов, первый запуск после сна
+  занимает несколько секунд;
+- есть 500 МБ на volume — этого хватает на SQLite и кэш озвучки, прогресс
+  сохраняется между перезапусками;
+- без `LLM_API_KEY` интерфейс работает, но упражнения будут шаблонными.
+
+`render.yaml` оставлен как альтернатива для Render, но основной вариант —
+Railway: на некоторых сетях `api.render.com` недоступен.
 
 ## Ограничения MVP
 
@@ -600,7 +621,7 @@ Railway с volume): смонтируйте диск и задайте `DATABASE_
 - В практике нет сохранения результатов: это тренажёр сессии.
 - Озвучка требует интернета: без сети остаётся только браузерный fallback.
 - Нет offline-режима и PWA.
-- Нет мобильной вёрстки под Android, но сайт открывается в мобильном браузере.
+- На телефоне используется нижнее меню; десктопная навигация скрывается.
 - Нет push-уведомлений, лидербордов и социальных функций.
 - Нет миграций БД.
 
