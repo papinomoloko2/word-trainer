@@ -25,9 +25,8 @@ body {
   line-height: 1.5;
   background-color: var(--bg-base);
   background-image:
-    radial-gradient(52rem 36rem at 8% -8%, var(--bg-glow-1), transparent 62%),
-    radial-gradient(44rem 30rem at 104% 2%, var(--bg-glow-2), transparent 60%),
-    radial-gradient(40rem 30rem at 50% 118%, var(--bg-glow-3), transparent 60%);
+    radial-gradient(64rem 38rem at 6% -10%, var(--bg-tint), transparent 68%),
+    radial-gradient(54rem 34rem at 102% 2%, var(--bg-tint-2), transparent 70%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -288,7 +287,7 @@ svg {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
 }
 
 .focus-card {

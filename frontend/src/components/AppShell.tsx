@@ -31,13 +31,14 @@ function AppShell({ children, progress }: AppShellProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const isOnboarding = location.pathname === "/onboarding";
+  const isHome = location.pathname === "/";
   const isFocusMode =
     location.pathname === "/train" || location.pathname === "/practice";
   const showNavigation = !isOnboarding && !isFocusMode;
 
   return (
     <div className="app">
-      <header className="app-header">
+      <header className={`app-header ${isHome ? "app-header-home" : ""}`}>
         <div className="header-inner">
           <Link className="brand" to="/" aria-label="Word Trainer — на главную">
             <span className="brand-mark" aria-hidden="true">
@@ -71,6 +72,22 @@ function AppShell({ children, progress }: AppShellProps) {
           )}
 
           <div className="header-actions">
+            {progress && !isHome && (
+              <span
+                className="header-progress"
+                aria-label={`Прогресс ${progress.percent}%`}
+              >
+                <span className="header-progress-track" aria-hidden="true">
+                  <span
+                    className="header-progress-fill"
+                    style={{ width: `${progress.percent}%` }}
+                  />
+                </span>
+                <span className="header-progress-value">
+                  {progress.percent}%
+                </span>
+              </span>
+            )}
             {progress?.level && (
               <span
                 className={`level-chip level-${progress.level.toLowerCase()}`}

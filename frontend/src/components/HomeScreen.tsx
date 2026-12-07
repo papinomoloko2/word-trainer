@@ -19,46 +19,12 @@ interface HomeScreenProps {
   canStart: boolean;
 }
 
-const RADIUS = 54;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-
 function greeting(): string {
   const hour = new Date().getHours();
   if (hour < 6) return "Доброй ночи";
   if (hour < 12) return "Доброе утро";
   if (hour < 18) return "Добрый день";
   return "Добрый вечер";
-}
-
-function ProgressRing({ percent }: { percent: number }) {
-  const offset = CIRCUMFERENCE * (1 - Math.min(100, Math.max(0, percent)) / 100);
-
-  return (
-    <div className="progress-ring" aria-label={`Прогресс ${percent}%`}>
-      <svg viewBox="0 0 128 128" aria-hidden="true">
-        <circle
-          className="progress-ring-track"
-          cx="64"
-          cy="64"
-          r={RADIUS}
-          fill="none"
-        />
-        <circle
-          className="progress-ring-value"
-          cx="64"
-          cy="64"
-          r={RADIUS}
-          fill="none"
-          strokeDasharray={CIRCUMFERENCE}
-          strokeDashoffset={offset}
-        />
-      </svg>
-      <div className="progress-ring-copy">
-        <strong>{percent}%</strong>
-        <span>прогресс</span>
-      </div>
-    </div>
-  );
 }
 
 function HomeScreen({ progress, words, canStart }: HomeScreenProps) {
@@ -117,17 +83,6 @@ function HomeScreen({ progress, words, canStart }: HomeScreenProps) {
             <TargetIcon />
             <span>
               Изучено {progress.studied_words} из {progress.total_words} слов
-            </span>
-          </div>
-        </div>
-
-        <div className="home-hero-side">
-          <ProgressRing percent={progress.percent} />
-          <div className="home-goal">
-            <span className="home-goal-label">Серия</span>
-            <span className="home-goal-value">
-              <FlameIcon />
-              {progress.current_streak} дн.
             </span>
           </div>
         </div>
