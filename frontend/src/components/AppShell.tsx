@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import type { Progress } from "../types";
+import LetterWall from "./LetterWall";
 import SettingsPanel from "./SettingsPanel";
 import {
   BookIcon,
@@ -37,17 +38,12 @@ function AppShell({ children, progress }: AppShellProps) {
   const showNavigation = !isOnboarding && !isFocusMode;
 
   return (
-    <div className="app">
+    <div className={`app ${isFocusMode ? "app-focus" : ""}`}>
+      <LetterWall />
       <header className={`app-header ${isHome ? "app-header-home" : ""}`}>
         <div className="header-inner">
-          <Link className="brand" to="/" aria-label="Word Trainer — на главную">
-            <span className="brand-mark" aria-hidden="true">
-              W
-            </span>
-            <span className="brand-copy">
-              <span className="brand-name">Word Trainer</span>
-              <span className="brand-caption">английский каждый день</span>
-            </span>
+          <Link className="brand" to="/" aria-label="Английский каждый день — на главную">
+            <span className="brand-title">Английский каждый день</span>
           </Link>
 
           {showNavigation && (

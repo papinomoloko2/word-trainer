@@ -7,8 +7,14 @@
       name="description"
       content="Тренажёр английских слов с упражнениями от AI-агента"
     />
-    <meta name="theme-color" content="#f4f6fb" />
-    <title>Word Trainer</title>
+    <meta name="theme-color" content="#F6F2EA" />
+    <title>Word Trainer — Языковая тетрадь</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@500;600;700;800&family=IM+Fell+English&display=swap"
+      rel="stylesheet"
+    />
     <script>
       (function () {
         try {
@@ -30,7 +36,7 @@
           root.style.colorScheme = theme;
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) {
-            meta.content = theme === "dark" ? "#080b16" : "#f4f6fb";
+            meta.content = theme === "dark" ? "#141210" : "#F6F2EA";
           }
         } catch (error) {
           document.documentElement.dataset.theme = "light";

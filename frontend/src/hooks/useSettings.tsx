@@ -25,7 +25,7 @@ interface SettingsContextValue extends Settings {
 
 const STORAGE_KEY = "word-trainer:settings:v1";
 const DEFAULT_SETTINGS: Settings = { theme: "system", size: "normal" };
-const THEME_COLORS = { light: "#f4f6fb", dark: "#080b16" } as const;
+const THEME_COLORS = { light: "#F6F2EA", dark: "#141210" } as const;
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 

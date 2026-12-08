@@ -9,7 +9,6 @@ import {
   ChartIcon,
   FlameIcon,
   PracticeIcon,
-  SparklesIcon,
   TargetIcon,
 } from "./Icons";
 
@@ -41,13 +40,12 @@ function HomeScreen({ progress, words, canStart }: HomeScreenProps) {
       <section className="home-hero">
         <div className="home-hero-copy">
           <div className="home-eyebrow">
-            <span className="eyebrow-dot" />
-            {greeting()}
+            <span>{greeting()}</span>
             {progress.level && (
               <span
                 className={`level-pill level-${progress.level.toLowerCase()}`}
               >
-                уровень {progress.level}
+                Уровень {progress.level}
               </span>
             )}
           </div>
@@ -55,11 +53,11 @@ function HomeScreen({ progress, words, canStart }: HomeScreenProps) {
           <h1 className="home-title">
             Продолжим
             <br />
-            английский?
+            <em>английский?</em>
           </h1>
           <p className="home-lead">
-            Короткая сессия на 10 слов — это примерно две минуты. Прогресс
-            сохраняется после каждого ответа.
+            Короткая сессия на 10 слов — около двух минут. Прогресс сохраняется
+            после каждого ответа, а сложные слова возвращаются в практику.
           </p>
 
           <div className="home-actions">
@@ -74,18 +72,56 @@ function HomeScreen({ progress, words, canStart }: HomeScreenProps) {
               </button>
             )}
             <Link className="secondary" to="/practice">
-              <SparklesIcon />
+              <PracticeIcon />
               Практика
             </Link>
           </div>
 
-          <div className="home-footnote">
-            <TargetIcon />
-            <span>
-              Изучено {progress.studied_words} из {progress.total_words} слов
-            </span>
+          <div className="home-progress-strip">
+            <div className="home-progress-meta">
+              <span>
+                Изучено {progress.studied_words} из {progress.total_words} слов
+              </span>
+              <strong>{progress.percent}%</strong>
+            </div>
+            <div className="home-progress-track" aria-hidden="true">
+              <span
+                className="home-progress-fill"
+                style={{ width: `${progress.percent}%` }}
+              />
+            </div>
           </div>
         </div>
+
+        {wordOfDay && (
+          <aside className="word-of-day-card" aria-label="Слово дня">
+            <div className="word-of-day-top">
+              <span className="quick-kicker">Слово дня</span>
+              <span
+                className={`level-pill level-${wordOfDay.level.toLowerCase()}`}
+              >
+                {wordOfDay.level}
+              </span>
+            </div>
+            <div className="word-of-day-body">
+              <div className="word-of-day-row">
+                <strong>{wordOfDay.en}</strong>
+                <SpeakerButton
+                  size="sm"
+                  text={wordOfDay.en}
+                  label={`Прослушать ${wordOfDay.en}`}
+                />
+              </div>
+              <p className="word-of-day-translation">{wordOfDay.ru}</p>
+            </div>
+            <div className="word-of-day-footer">
+              <Link className="word-of-day-link" to="/dictionary">
+                Открыть в словаре
+                <ArrowRightIcon />
+              </Link>
+            </div>
+          </aside>
+        )}
       </section>
 
       <section className="stats-row" aria-label="Краткая статистика">
@@ -125,52 +161,34 @@ function HomeScreen({ progress, words, canStart }: HomeScreenProps) {
         </article>
       </section>
 
-      <section className="quick-grid" aria-label="Быстрые действия">
+      <section className="quick-grid" aria-label="Разделы">
         <Link className="quick-card quick-card-practice" to="/practice">
-          <span className="quick-icon">
-            <PracticeIcon />
-          </span>
-          <span className="quick-copy">
-            <span className="quick-kicker">AI-агент</span>
-            <strong>Практика</strong>
-            <span>10 заданий: пропуски, перевод и смысл</span>
-          </span>
-          <ArrowRightIcon className="quick-arrow" />
+          <div className="quick-card-head">
+            <span className="quick-icon">
+              <PracticeIcon />
+            </span>
+            <span className="quick-kicker">ИИ-агент</span>
+            <ArrowRightIcon className="quick-arrow" />
+          </div>
+          <div className="quick-copy">
+            <strong>Практика в контексте</strong>
+            <span>10 заданий: пропуски, сборка перевода и смысл по контексту</span>
+          </div>
         </Link>
 
         <Link className="quick-card" to="/dictionary">
-          <span className="quick-icon">
-            <BookIcon />
-          </span>
-          <span className="quick-copy">
+          <div className="quick-card-head">
+            <span className="quick-icon">
+              <BookIcon />
+            </span>
             <span className="quick-kicker">20 000 слов</span>
+            <ArrowRightIcon className="quick-arrow" />
+          </div>
+          <div className="quick-copy">
             <strong>Словарь</strong>
-            <span>Поиск по-русски и по-английски, озвучка</span>
-          </span>
-          <ArrowRightIcon className="quick-arrow" />
+            <span>Поиск по-русски и по-английски, транскрипция и озвучка</span>
+          </div>
         </Link>
-
-        {wordOfDay && (
-          <article className="quick-card word-of-day">
-            <div className="word-of-day-top">
-              <span className="quick-kicker">Слово дня</span>
-              <span
-                className={`level-pill level-${wordOfDay.level.toLowerCase()}`}
-              >
-                {wordOfDay.level}
-              </span>
-            </div>
-            <div className="word-of-day-row">
-              <strong>{wordOfDay.en}</strong>
-              <SpeakerButton
-                size="sm"
-                text={wordOfDay.en}
-                label={`Прослушать ${wordOfDay.en}`}
-              />
-            </div>
-            <span className="word-of-day-translation">{wordOfDay.ru}</span>
-          </article>
-        )}
       </section>
     </div>
   );
